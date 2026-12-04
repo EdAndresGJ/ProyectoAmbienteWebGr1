@@ -82,8 +82,7 @@ const profesionalesIniciales = [
     }
 ];
 
-// Declaracion de constantes para elementos.
-
+// Declaración de constantes para elementos
 const buscarProfesional = document.getElementById("buscarProfesional");
 const filtrarEspecialidad = document.getElementById("filtrarEspecialidad");
 const btnBuscarProfesional = document.getElementById("btnBuscarProfesional");
@@ -109,7 +108,26 @@ const inputTelefono = document.getElementById("telefonoRegistro");
 // Guarda el ID del profesional que estamos editando
 let idProfesionalEditando = null;
 
+// Funciones de sesión y rol
+function estaLogueado() {
+    return localStorage.getItem("sesionIniciada") === "true";
+}
 
+function obtenerRol() {
+    return localStorage.getItem("rolUsuario") || "";
+}
+
+function esAdmin() {
+    return estaLogueado() && obtenerRol() === "admin";
+}
+
+function puedeRegistrarProfesional() {
+    return estaLogueado() && (obtenerRol() === "cliente" || obtenerRol() === "admin");
+}
+
+function irACrearCuenta() {
+    window.location.href = "../Registro/index.html";
+}
 
 // Profesionales creados desde el formulario
 let profesionalesRegistrados = [];
@@ -122,7 +140,6 @@ try {
     if (Array.isArray(datosGuardados)) {
         profesionalesRegistrados = datosGuardados;
     }
-
 } catch (error) {
     console.log("No se pudieron cargar los profesionales.");
 }
@@ -151,10 +168,8 @@ function actualizarLista() {
     buscarProfesionales();
 }
 
-
 // Obtener icono según especialidad
 function obtenerIcono(especialidad) {
-
     const iconos = {
         "Chapear": "🌾",
         "Pintura": "🎨",
@@ -169,20 +184,14 @@ function obtenerIcono(especialidad) {
     return iconos[especialidad] || "👷";
 }
 
-
 function crearElemento(etiqueta, clase, contenido) {
-
     const elemento = document.createElement(etiqueta);
-
     elemento.className = clase;
     elemento.textContent = contenido;
-
     return elemento;
 }
 
-
 function mostrarProfesionales(lista) {
-
     listaProfesionales.innerHTML = "";
 
     cantidadResultados.textContent =
@@ -191,7 +200,6 @@ function mostrarProfesionales(lista) {
     sinResultados.hidden = lista.length > 0;
 
     lista.forEach(function (profesional) {
-
         // Columna Bootstrap
         const columna = document.createElement("div");
         columna.className = "col-12 col-md-6 col-lg-4";
@@ -254,39 +262,31 @@ function mostrarProfesionales(lista) {
         contenido.appendChild(descripcion);
         contenido.appendChild(btnPerfil);
 
-        // Comprobar si fue registrado por el formulario
+        // Solo el admin ve y usa los botones de Editar/Eliminar en tarjetas registradas
         const estaRegistrado = profesionalesRegistrados.some(function (p) {
             return p.id === profesional.id;
         });
 
-        if (estaRegistrado) {
-
-            // Contenedor de botones
+        if (estaRegistrado && esAdmin()) {
             const botonesAdmin = document.createElement("div");
             botonesAdmin.className = "d-flex gap-2 mt-2";
 
-            // Botón Editar
             const btnEditar = crearElemento(
                 "button",
                 "btn btn-warning flex-fill",
                 "Editar"
             );
-
             btnEditar.type = "button";
-
             btnEditar.addEventListener("click", function () {
                 editarProfesional(profesional);
             });
 
-            // Botón Eliminar
             const btnEliminar = crearElemento(
                 "button",
                 "btn btn-danger flex-fill",
                 "Eliminar"
             );
-
             btnEliminar.type = "button";
-
             btnEliminar.addEventListener("click", function () {
                 eliminarProfesional(profesional.id);
             });
@@ -305,15 +305,11 @@ function mostrarProfesionales(lista) {
     });
 }
 
-
-
 function buscarProfesionales() {
-
     const texto = buscarProfesional.value.toLowerCase().trim();
     const especialidad = filtrarEspecialidad.value;
 
     const resultados = profesionales.filter(function (profesional) {
-
         const coincideTexto =
             profesional.nombre.toLowerCase().includes(texto) ||
             profesional.especialidad.toLowerCase().includes(texto) ||
@@ -336,16 +332,17 @@ filtrarEspecialidad.addEventListener("change", buscarProfesionales);
 
 // Limpiar búsqueda
 btnLimpiarBusqueda.addEventListener("click", function () {
-
     buscarProfesional.value = "";
     filtrarEspecialidad.value = "";
 
     mostrarProfesionales(profesionales);
 });
 
-
-
 function mostrarPerfil(profesional) {
+    if (!estaLogueado()) {
+        irACrearCuenta();
+        return;
+    }
 
     document.getElementById("tituloPerfil").textContent =
         profesional.nombre;
@@ -369,11 +366,8 @@ cerrarPerfil.addEventListener("click", function () {
     dialogPerfil.close();
 });
 
-
-
 // Preparar formulario para registrar
 function prepararRegistro() {
-
     idProfesionalEditando = null;
 
     formRegistroProfesional.reset();
@@ -387,6 +381,15 @@ function prepararRegistro() {
 
 // Abrir registro
 btnRegistroProfesional.addEventListener("click", function () {
+    if (!estaLogueado()) {
+        irACrearCuenta();
+        return;
+    }
+
+    if (!puedeRegistrarProfesional()) {
+        alert("Tu usuario no tiene permiso para registrarse como profesional.");
+        return;
+    }
 
     prepararRegistro();
     dialogRegistro.showModal();
@@ -394,13 +397,15 @@ btnRegistroProfesional.addEventListener("click", function () {
 
 // Cerrar registro
 cerrarRegistro.addEventListener("click", function () {
-
     idProfesionalEditando = null;
     dialogRegistro.close();
 });
 
-
 function editarProfesional(profesional) {
+    if (!esAdmin()) {
+        alert("Solo el administrador puede editar profesionales.");
+        return;
+    }
 
     idProfesionalEditando = profesional.id;
 
@@ -422,7 +427,6 @@ function editarProfesional(profesional) {
     document.getElementById("descripcionRegistro").value =
         profesional.descripcion;
 
-    // Cambiar título y botón
     dialogRegistro.querySelector("h2").textContent =
         "Editar profesional";
 
@@ -432,9 +436,11 @@ function editarProfesional(profesional) {
     dialogRegistro.showModal();
 }
 
-
-
 function eliminarProfesional(id) {
+    if (!esAdmin()) {
+        alert("Solo el administrador puede eliminar profesionales.");
+        return;
+    }
 
     const confirmar = confirm(
         "¿Estás seguro de que deseas eliminar este profesional?"
@@ -444,36 +450,29 @@ function eliminarProfesional(id) {
         return;
     }
 
-    // Eliminar del arreglo
     profesionalesRegistrados = profesionalesRegistrados.filter(
         function (profesional) {
             return profesional.id !== id;
         }
     );
 
-    // Guardar cambios
     guardarProfesionales();
-
-    // Actualizar tarjetas
     actualizarLista();
 
     alert("Profesional eliminado correctamente.");
 }
-
-
-
 
 // Validaciones
 const valNombre = /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]+$/;
 const valUbicacion = /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü0-9\s,.\-#]+$/;
 const valTelefono = /^\d{8}$/;
 
-// Nombre: elimina todo lo que no sea letra 
+// Nombre: elimina todo lo que no sea letra
 inputNombre.addEventListener("input", function () {
     this.value = this.value.replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]/g, "");
 });
 
-// Ubicación: permite letras, números, espacios 
+// Ubicación: permite letras, números, espacios y símbolos permitidos
 inputUbicacion.addEventListener("input", function () {
     this.value = this.value.replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñÜü0-9\s,.\-#]/g, "");
 });
@@ -483,63 +482,53 @@ inputTelefono.addEventListener("input", function () {
     this.value = this.value.replace(/\D/g, "").slice(0, 8);
 });
 
-
-
 formRegistroProfesional.addEventListener("submit", function (event) {
-
     event.preventDefault();
 
-    // Obtener datos del formulario
+    if (!estaLogueado()) {
+        irACrearCuenta();
+        return;
+    }
+
+    if (!puedeRegistrarProfesional()) {
+        alert("Tu usuario no tiene permiso para realizar esta acción.");
+        return;
+    }
+
     const nombre = inputNombre.value.trim();
-
-    const especialidad =
-        document.getElementById("especialidadRegistro").value;
-
+    const especialidad = document.getElementById("especialidadRegistro").value;
     const ubicacion = inputUbicacion.value.trim();
-
     const telefono = inputTelefono.value.trim();
+    const correo = document.getElementById("correoRegistro").value.trim();
+    const descripcion = document.getElementById("descripcionRegistro").value.trim();
 
-    const correo =
-        document.getElementById("correoRegistro").value.trim();
-
-    const descripcion =
-        document.getElementById("descripcionRegistro").value.trim();
-
-    // Validación: campos vacíos
-    if (!nombre || !especialidad || !ubicacion ||
-        !telefono || !correo || !descripcion) {
-
+    if (!nombre || !especialidad || !ubicacion || !telefono || !correo || !descripcion) {
         alert("Por favor, complete todos los campos.");
         return;
     }
 
-    // Validación: nombre solo letras
     if (!valNombre.test(nombre)) {
         alert("El nombre solo puede contener letras.");
         inputNombre.focus();
         return;
     }
 
-    // Validación: ubicación con letras y números
     if (!valUbicacion.test(ubicacion)) {
         alert("La ubicación solo puede contener letras, números y los símbolos , . - #");
         inputUbicacion.focus();
         return;
     }
 
-    // Validación: teléfono de 8 dígitos
     if (!valTelefono.test(telefono)) {
         alert("El teléfono debe tener 8 dígitos numéricos.");
         inputTelefono.focus();
         return;
     }
 
-    // Crear objeto
     const nuevoProfesional = {
         id: idProfesionalEditando !== null
             ? idProfesionalEditando
             : Date.now(),
-
         nombre: nombre,
         especialidad: especialidad,
         ubicacion: ubicacion,
@@ -549,11 +538,9 @@ formRegistroProfesional.addEventListener("submit", function (event) {
         icono: obtenerIcono(especialidad)
     };
 
-    // Diferenciar registro de edición
     const esEdicion = idProfesionalEditando !== null;
 
     if (esEdicion) {
-
         const indice = profesionalesRegistrados.findIndex(
             function (profesional) {
                 return profesional.id === idProfesionalEditando;
@@ -565,30 +552,20 @@ formRegistroProfesional.addEventListener("submit", function (event) {
             return;
         }
 
-        // Modificar profesional existente
         profesionalesRegistrados[indice] = nuevoProfesional;
-
     } else {
-
-        // Crear nuevo profesional
         profesionalesRegistrados.push(nuevoProfesional);
     }
 
-    // Guardar en localStorage
     guardarProfesionales();
 
-    // Limpiar filtros para mostrar el resultado
     buscarProfesional.value = "";
     filtrarEspecialidad.value = "";
 
-    // Actualizar listado
     actualizarLista();
 
-    // Limpiar formulario
     formRegistroProfesional.reset();
-
     idProfesionalEditando = null;
-
     dialogRegistro.close();
 
     if (esEdicion) {
@@ -600,7 +577,43 @@ formRegistroProfesional.addEventListener("submit", function (event) {
     prepararRegistro();
 });
 
-
-
 // Mostrar todos los profesionales al cargar
-mostrarProfesionales(profesionales);
+mostrarProfesionales(profesionales)
+
+function actualizarBotonSesion(rutaLogin) {
+  const sesionActiva = localStorage.getItem("sesionIniciada") === "true";
+  const headerActions = document.querySelector(".header-actions");
+
+  if (!headerActions) return;
+
+  const existente = headerActions.querySelector(".btn-cerrar-sesion");
+  if (existente) existente.remove();
+
+  const btnLogin = headerActions.querySelector(".btn-login");
+  const btnRegistro = headerActions.querySelector(".btn-gold");
+
+  if (!sesionActiva) {
+    if (btnLogin) btnLogin.hidden = false;
+    if (btnRegistro) btnRegistro.hidden = false;
+    return;
+  }
+
+  if (btnLogin) btnLogin.hidden = true;
+  if (btnRegistro) btnRegistro.hidden = true;
+
+  const btnCerrar = document.createElement("button");
+  btnCerrar.type = "button";
+  btnCerrar.className = "btn btn-danger text-nowrap btn-cerrar-sesion";
+  btnCerrar.textContent = "Cerrar sesión";
+
+  btnCerrar.addEventListener("click", function () {
+    localStorage.removeItem("sesionIniciada");
+    localStorage.removeItem("usuarioActivo");
+    localStorage.setItem("rolUsuario", "sin-rol");
+    window.location.href = rutaLogin;
+  });
+
+  headerActions.appendChild(btnCerrar);
+}
+
+actualizarBotonSesion("../Login/index.html");

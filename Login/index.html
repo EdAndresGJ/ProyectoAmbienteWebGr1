@@ -62,9 +62,9 @@
   </header>
 
   <main>
-    <section class="registro-section section-wrap">
-      <div class="registro-card">
-        <div class="registro-header">
+    <section class="login-section section-wrap">
+      <div class="login-card">
+        <div class="login-header">
           <h1>Iniciar Sesión</h1>
           <p>Ingresa a tu cuenta para continuar.</p>
         </div>
@@ -73,16 +73,16 @@
           <div class="row g-3">
 
             <div class="col-12">
-              <label for="log-email" class="form-label">Correo electrónico</label>
-              <input type="email" class="form-control reg-input" id="log-email" placeholder="correo@ejemplo.com"
-                autocomplete="email" required>
-              <div class="invalid-feedback">Ingresa un correo válido.</div>
+              <label for="log-email" class="form-label">Usuario o correo electrónico</label>
+              <input type="text" class="form-control login-input" id="log-email"
+                placeholder="admin, cliente o correo@ejemplo.com" autocomplete="username" required>
+              <div class="invalid-feedback">Ingresa tu usuario o correo.</div>
             </div>
 
             <div class="col-12">
               <label for="log-password" class="form-label">Contraseña</label>
               <div class="input-group has-validation">
-                <input type="password" class="form-control reg-input" id="log-password"
+                <input type="password" class="form-control login-input" id="log-password"
                   placeholder="Tu contraseña" autocomplete="current-password" required>
                 <button class="btn btn-outline-secondary" type="button" id="btnVerContrasena"
                   aria-label="Mostrar contraseña">
@@ -99,7 +99,7 @@
           </div>
         </form>
 
-        <p class="registro-footer">¿No tienes cuenta? <a href="../Registro/index.html" class="link-reg">Regístrate aquí</a></p>
+        <p class="login-footer">¿No tienes cuenta? <a href="../Registro/index.html" class="link-login">Regístrate aquí</a></p>
       </div>
     </section>
   </main>

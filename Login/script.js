@@ -46,21 +46,60 @@ loginForm.addEventListener('submit', function (e) {
   e.preventDefault();
   loginForm.classList.add('was-validated');
 
-  const correo = emailInput.value.trim();
+  const usuario = emailInput.value.trim();
+  const clave = passwordInput.value;
+
+  const esUsuarioBase = usuario === 'admin' || usuario === 'cliente';
 
   validarCampo(
     emailInput,
-    valCorreo.test(correo),
-    correo === '' ? 'Ingresa tu correo.' : 'Ingresa un correo válido, por ejemplo correo@ejemplo.com.'
+    esUsuarioBase || valCorreo.test(usuario),
+    usuario === ''
+      ? 'Ingresa tu usuario o correo.'
+      : 'Ingresa un usuario válido (admin o cliente) o un correo.'
   );
 
   validarCampo(
     passwordInput,
-    passwordInput.value !== '',
+    clave !== '',
     'Ingresa tu contraseña.'
   );
 
   if (!loginForm.checkValidity()) return;
 
-  alert('Inicio de sesión exitoso.');
+  //  Verificar usuarios predefinidos
+  if (usuario === 'admin' && clave === '1234') {
+    localStorage.setItem('sesionIniciada', 'true');
+    localStorage.setItem('usuarioActivo', 'admin');
+    localStorage.setItem('rolUsuario', 'admin');
+    alert('Sesión iniciada como administrador.');
+    window.location.href = '../index.html';
+    return;
+  }
+
+  if (usuario === 'cliente' && clave === '4321') {
+    localStorage.setItem('sesionIniciada', 'true');
+    localStorage.setItem('usuarioActivo', 'cliente');
+    localStorage.setItem('rolUsuario', 'cliente');
+    alert('Sesión iniciada como cliente.');
+    window.location.href = '../index.html';
+    return;
+  }
+
+  //  Verificar cuenta creada desde Registro
+  const usuarioGuardado = JSON.parse(localStorage.getItem('usuarioRegistrado') || 'null');
+  if (
+    usuarioGuardado &&
+    usuarioGuardado.correo === usuario &&
+    usuarioGuardado.password === clave
+  ) {
+    localStorage.setItem('sesionIniciada', 'true');
+    localStorage.setItem('usuarioActivo', usuarioGuardado.correo);
+    localStorage.setItem('rolUsuario', 'cliente');
+    alert('Inicio de sesión exitoso.');
+    window.location.href = '../index.html';
+    return;
+  }
+
+  alert('Usuario o contraseña incorrectos.');
 });
