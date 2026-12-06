@@ -1,4 +1,12 @@
-"use strict";
+// Si no hay sesión activa, asegurar que el rol sea "sin-rol"
+if (localStorage.getItem("sesionIniciada") !== "true") {
+  localStorage.setItem("rolUsuario", "sin-rol");
+}
+
+function esSinRol() {
+  return localStorage.getItem("sesionIniciada") !== "true" ||
+    localStorage.getItem("rolUsuario") === "sin-rol";
+}
 
 // Datos de ejemplo
 const servicios = [
@@ -25,6 +33,7 @@ let selectedCategory = "";
 function normalize(text) {
   return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 }
+
 function formatPrice(amount) {
   return "₡" + new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 }).format(amount);
 }
@@ -87,17 +96,25 @@ categoryButtons.forEach(button => {
     document.getElementById("profesionales").scrollIntoView({ behavior: "smooth", block: "start" });
   });
 });
+
 searchInput.addEventListener("input", renderServices);
+
 document.getElementById("search-form").addEventListener("submit", event => {
   event.preventDefault();
   document.getElementById("profesionales").scrollIntoView({ behavior: "smooth", block: "start" });
 });
+
 document.getElementById("show-all").addEventListener("click", resetFilters);
 document.getElementById("clear-filter").addEventListener("click", resetFilters);
 document.getElementById("empty-reset").addEventListener("click", resetFilters);
 
-
 profileModal.addEventListener("show.bs.modal", event => {
+  if (esSinRol()) {
+    event.preventDefault();
+    window.location.href = "Registro/index.html";
+    return;
+  }
+
   const button = event.relatedTarget;
   const service = servicios.find(item => item.id === Number(button?.dataset.profile));
   if (!service) {
@@ -115,7 +132,6 @@ profileModal.addEventListener("show.bs.modal", event => {
     </div>`;
 });
 
-
 document.querySelectorAll("#menu-principal .nav-link").forEach(link => {
   link.addEventListener("click", () => {
     const menu = document.getElementById("menu-principal");
@@ -125,4 +141,42 @@ document.querySelectorAll("#menu-principal .nav-link").forEach(link => {
   });
 });
 
+// Botón rojo de Cerrar sesión arriba a la derecha
+function actualizarBotonSesion(rutaLogin) {
+  const sesionActiva = localStorage.getItem("sesionIniciada") === "true";
+  const headerActions = document.querySelector(".header-actions");
+
+  if (!headerActions) return;
+
+  const existente = headerActions.querySelector(".btn-cerrar-sesion");
+  if (existente) existente.remove();
+
+  const btnLogin = headerActions.querySelector(".btn-login");
+  const btnRegistro = headerActions.querySelector(".btn-gold");
+
+  if (!sesionActiva) {
+    if (btnLogin) btnLogin.hidden = false;
+    if (btnRegistro) btnRegistro.hidden = false;
+    return;
+  }
+
+  if (btnLogin) btnLogin.hidden = true;
+  if (btnRegistro) btnRegistro.hidden = true;
+
+  const btnCerrar = document.createElement("button");
+  btnCerrar.type = "button";
+  btnCerrar.className = "btn btn-danger text-nowrap btn-cerrar-sesion";
+  btnCerrar.textContent = "Cerrar sesión";
+
+  btnCerrar.addEventListener("click", function () {
+    localStorage.removeItem("sesionIniciada");
+    localStorage.removeItem("usuarioActivo");
+    localStorage.setItem("rolUsuario", "sin-rol");
+    window.location.href = rutaLogin;
+  });
+
+  headerActions.appendChild(btnCerrar);
+}
+
 renderServices();
+actualizarBotonSesion("Login/index.html");
