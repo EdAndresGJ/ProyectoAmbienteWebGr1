@@ -1,0 +1,203 @@
+.pago-section {
+  min-height: calc(100vh - 160px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+}
+
+.pago-card {
+  background: #fff;
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 32px rgba(23, 49, 78, 0.10);
+  padding: 2.5rem 2rem;
+  width: 100%;
+  max-width: 500px;
+}
+
+/* Resumen servicio */
+.servicio-resumen {
+  margin-bottom: 1rem;
+}
+
+.servicio-resumen h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #6b7a8d;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+}
+
+.servicio-detalle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f4f7fa;
+  border-radius: 0.7rem;
+  padding: 0.85rem 1rem;
+}
+
+.servicio-nombre {
+  font-weight: 600;
+  color: #17314e;
+  font-size: 0.97rem;
+}
+
+.servicio-precio {
+  font-weight: 800;
+  color: #17314e;
+  font-size: 1.1rem;
+}
+
+.pago-divider {
+  border-color: rgba(23, 49, 78, 0.10);
+  margin: 1.25rem 0;
+}
+
+/* Header */
+.pago-header {
+  margin-bottom: 1.5rem;
+}
+
+.pago-header h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #17314e;
+  margin-bottom: 0.3rem;
+}
+
+.pago-header p {
+  color: #6b7a8d;
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+/* Botones de método */
+.metodos-grupo {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.75rem;
+}
+
+.metodo-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.85rem 0.5rem;
+  border: 2px solid #d1dbe6;
+  border-radius: 0.85rem;
+  background: #fff;
+  color: #17314e;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.metodo-btn:hover {
+  border-color: #17314e;
+}
+
+.metodo-btn.active {
+  border-color: #17314e;
+  background: #f0f4f8;
+}
+
+.metodo-icon {
+  font-size: 1.5rem;
+}
+
+/* Inputs */
+.form-label {
+  font-weight: 600;
+  color: #17314e;
+  font-size: 0.93rem;
+  margin-bottom: 0.3rem;
+}
+
+.pago-input {
+  border: 1.5px solid #d1dbe6;
+  border-radius: 0.6rem;
+  padding: 0.65rem 1rem;
+  font-size: 0.97rem;
+  color: #17314e;
+}
+
+.pago-input:focus {
+  border-color: #17314e;
+  box-shadow: 0 0 0 3px rgba(23, 49, 78, 0.10);
+}
+
+/* Botón pagar */
+.btn-pagar {
+  padding: 0.75rem;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 0.7rem;
+}
+
+/* Efectivo */
+.efectivo-info {
+  text-align: center;
+  padding: 1.5rem 1rem;
+  background: #f4f7fa;
+  border-radius: 0.85rem;
+  margin-bottom: 1.5rem;
+}
+
+.efectivo-icon {
+  font-size: 2.5rem;
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.efectivo-info p {
+  color: #4a5a6b;
+  font-size: 0.95rem;
+  margin-bottom: 0.4rem;
+}
+
+/* Modal éxito */
+.modal-pago-content {
+  border-radius: 1.25rem;
+  border: none;
+}
+
+.exito-icon {
+  width: 64px;
+  height: 64px;
+  background: #FFCE5C;
+  color: #17314e;
+  border-radius: 50%;
+  font-size: 2rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1rem;
+}
+
+.modal-pago-content h2 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #17314e;
+}
+
+.modal-pago-content p {
+  color: #6b7a8d;
+}
+
+@media (max-width: 575px) {
+  .pago-card {
+    padding: 2rem 1.25rem;
+  }
+
+  .metodo-btn {
+    font-size: 0.8rem;
+    padding: 0.75rem 0.3rem;
+  }
+}
